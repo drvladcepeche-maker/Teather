@@ -329,6 +329,8 @@ ready.
   optional future directions.
 - [Decision log](docs/DECISIONS.md) — accepted, proposed, and unresolved choices.
 - [Development guide](docs/DEVELOPMENT.md) — environment and workflow rules.
+- [Debian i386 build](docs/PORTING_I386.md) — cross-build prerequisites, ABI checks, and the separate Hiddify integration boundary.
+- [Hiddify coexistence](docs/HIDDIFY_INTEGRATION.md) — proposed routing invariants, evidence capture, and isolated tests.
 - [Design language](docs/DESIGN_LANGUAGE.md) — the shared UI spec every native
   client follows (D-032).
 - [Experiment log](docs/EXPERIMENTS.md) — reproducible evidence and templates.

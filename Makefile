@@ -1,4 +1,4 @@
-.PHONY: check android-build android-install p0-doctor p0-run p0-test p0-stop p1-check p1-dbus-smoke p1-package
+.PHONY: check android-build android-install p0-doctor p0-run p0-test p0-stop p1-check p1-dbus-smoke p1-package p1-package-i386
 
 check:
 	./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease
@@ -13,6 +13,9 @@ p1-dbus-smoke:
 
 p1-package:
 	./packaging/scripts/build-deb.sh
+
+p1-package-i386:
+	DEB_HOST_ARCH=i386 ./packaging/scripts/build-deb.sh
 
 android-build:
 	./gradlew --no-daemon :app:assembleDebug

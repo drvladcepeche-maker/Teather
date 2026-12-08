@@ -76,7 +76,8 @@ make check             Android tests/lint/APKs plus all host-only P1 checks
 make android-build     build the debug APK
 make p1-check          Linux unit tests and the private D-Bus smoke test
 make p1-dbus-smoke     isolated D-Bus daemon/CLI smoke test
-make p1-package        build the amd64 Debian package
+make p1-package        build the native-architecture Debian package
+make p1-package-i386   cross-build the i386 Debian package (see docs/PORTING_I386.md)
 make p0-doctor         historical redacted P0 discovery
 make p0-run/test/stop  historical P0 device workflow
 ```
@@ -91,6 +92,10 @@ Since D-029, `make p1-package` bundles the Android APK into the `.deb`, so build
 it first (`make android-build`, or an `assembleRelease` once a release key is
 configured — `build-deb.sh` prefers `app-release.apk` and warns when it falls
 back to the debug APK).
+
+## Additional Linux architecture target
+
+The primary P1 validation target remains Debian 12 amd64. A separate i386 package cross-build is being developed for Debian 13; it retains the pinned tun2proxy source, lockfile, and patches. See [Debian i386 build](PORTING_I386.md) for prerequisites and verification gates. Hiddify coexistence is not part of this package port.
 
 ## Branches and commits
 
