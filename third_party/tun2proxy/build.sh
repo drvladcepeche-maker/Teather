@@ -7,6 +7,8 @@ checksum=1366ada8ffc7d1eb1956934696cfdb54d6fb6253e71061c28ae416474b2f3b5f
 lock_checksum=943f4f9d7d489e93b722b1b9493e07c43aacb24d2e449b7aaba3fbfff0642e99
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 output=${1:-"$script_dir/../../build/p1/tun2proxy"}
+target=${2:-$(rustc +1.90.0 -vV | sed -n 's/^host: //p')}
+[ -n "$target" ] || { echo "could not determine Rust host target" >&2; exit 1; }
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT HUP INT TERM
 
@@ -37,9 +39,10 @@ export CARGO_PROFILE_RELEASE_STRIP=symbols
 # Cargo.toml `[features]`). Teather needs it: it carries UDP datagrams over the
 # TCP-only ADB link to the phone's UdpGatewayServer.
 cargo +1.90.0 build \
+  --target "$target" \
   --manifest-path "$work/tun2proxy-0.8.3/Cargo.toml" \
   --locked --release --no-default-features --features udpgw --bin tun2proxy-bin
-binary="$work/target/release/tun2proxy-bin"
+binary="$work/target/$target/release/tun2proxy-bin"
 timestamps=$(LC_ALL=C grep -aoE '[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}' "$binary")
 timestamp_count=$(printf '%s\n' "$timestamps" | wc -l)
 timestamp_unique_count=$(printf '%s\n' "$timestamps" | sort -u | wc -l)
