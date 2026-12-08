@@ -59,4 +59,14 @@ jobs:
           file unpacked/usr/lib/teather/tun2proxy
           readelf -h unpacked/usr/lib/teather/tun2proxy | grep -q 'Class:.*ELF32'
           readelf -h unpacked/usr/lib/teather/tun2proxy | grep -q 'Machine:.*Intel 80386'
-          sha256sum "$package"
+          sha256sum "$package" | tee "$package.sha256"
+
+      - name: Upload i386 Debian package
+        uses: actions/upload-artifact@v4
+        with:
+          name: teather-debian-i386
+          path: |
+            build/p1/teather_0.1.0-21_i386.deb
+            build/p1/teather_0.1.0-21_i386.deb.sha256
+          if-no-files-found: error
+          retention-days: 30
