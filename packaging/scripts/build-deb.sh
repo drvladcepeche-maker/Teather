@@ -116,9 +116,22 @@ install -d "$root/usr/lib/python3/dist-packages/teather"
 for source in "$repo"/desktop/linux/teather/*.py; do
   install -m 0644 "$source" "$root/usr/lib/python3/dist-packages/teather/"
 done
-install -m 0755 "$repo/desktop/linux/bin/teather" "$root/usr/bin/teather"
-install -m 0755 "$repo/desktop/linux/bin/teatherd" "$root/usr/bin/teatherd"
-install -m 0755 "$repo/desktop/linux/bin/teather-gtk" "$root/usr/bin/teather-gtk"
+# The source tree exposes the Linux client as Python modules, not checked-in
+# launcher binaries. Generate thin, architecture-neutral entry points in the
+# package staging tree.
+cat > "$root/usr/bin/teather" <<'LAUNCHER'
+#!/bin/sh
+exec /usr/bin/python3 -m teather.cli "$@"
+LAUNCHER
+cat > "$root/usr/bin/teatherd" <<'LAUNCHER'
+#!/bin/sh
+exec /usr/bin/python3 -m teather.daemon "$@"
+LAUNCHER
+cat > "$root/usr/bin/teather-gtk" <<'LAUNCHER'
+#!/bin/sh
+exec /usr/bin/python3 -m teather.gui "$@"
+LAUNCHER
+chmod 0755 "$root/usr/bin/teather" "$root/usr/bin/teatherd" "$root/usr/bin/teather-gtk"
 install -m 0755 "$tunnel" "$root/usr/lib/teather/tun2proxy"
 strip --remove-section=.comment "$root/usr/lib/teather/tun2proxy"
 install -m 0644 "$apk" "$root/usr/lib/teather/Teather.apk"
