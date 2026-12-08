@@ -55,4 +55,9 @@ build_timestamp=$(printf '%s\n' "$timestamps" | sed -n '1p')
 BUILD_TIMESTAMP="$build_timestamp" LC_ALL=C perl -0pi -e \
   '$old = quotemeta $ENV{"BUILD_TIMESTAMP"}; s/$old/2026-07-23 00:00:00/g' "$binary"
 install -D -m 0755 "$binary" "$output"
-"$output" --version
+host_target=$(rustc +1.90.0 -vV | sed -n 's/^host: //p')
+if [ "$target" = "$host_target" ]; then
+  "$output" --version
+else
+  echo "built tun2proxy for $target (not executed on build host)"
+fi
