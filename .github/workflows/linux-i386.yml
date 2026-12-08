@@ -49,7 +49,7 @@ jobs:
           DEB_HOST_ARCH: i386
         run: ./packaging/scripts/build-deb.sh
 
-      - name: Verify package metadata and ELF ABI
+      - name: Verify package metadata, ELF ABI, and checksum
         shell: bash
         run: |
           package=build/p1/teather_0.1.0-21_i386.deb
@@ -59,7 +59,11 @@ jobs:
           file unpacked/usr/lib/teather/tun2proxy
           readelf -h unpacked/usr/lib/teather/tun2proxy | grep -q 'Class:.*ELF32'
           readelf -h unpacked/usr/lib/teather/tun2proxy | grep -q 'Machine:.*Intel 80386'
-          sha256sum "$package" | tee "$package.sha256"
+          (
+            cd build/p1
+            sha256sum teather_0.1.0-21_i386.deb > teather_0.1.0-21_i386.deb.sha256
+            sha256sum -c teather_0.1.0-21_i386.deb.sha256
+          )
 
       - name: Upload i386 Debian package
         uses: actions/upload-artifact@v4
