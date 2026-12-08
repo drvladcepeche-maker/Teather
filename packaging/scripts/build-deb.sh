@@ -74,7 +74,13 @@ rustup target add --toolchain 1.90.0 "$rust_target"
 
 # Rebuild unless a cached binary already has the udpgw feature Teather now needs
 # (D-024). The build is reproducible, so a rebuild is cheap to verify.
-if [ ! -x "$tunnel" ] || ! "$tunnel" --help 2>&1 | grep -q -- '--udpgw-server'; then
+need_build=1
+# A foreign-architecture cached executable cannot be run on the build host.
+if [ "$deb_arch" = "$(dpkg --print-architecture)" ] &&
+   [ -x "$tunnel" ] && "$tunnel" --help 2>&1 | grep -q -- '--udpgw-server'; then
+  need_build=0
+fi
+if [ "$need_build" -eq 1 ]; then
   rm -f "$tunnel"
   "$repo/third_party/tun2proxy/build.sh" "$tunnel" "$rust_target"
 fi
